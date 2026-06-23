@@ -34,6 +34,7 @@
     <script src="{{ asset('plugins/chart.min.js') }}"></script>
     <script src="{{ asset('plugins/feather.min.js') }}"></script>
     <script src="{{ asset('js/script.js') }}"></script>
+    @stack('scripts')  {{-- ← adiciona esta linha --}}
 
 </body>
 </html>
