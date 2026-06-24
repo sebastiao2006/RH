@@ -13,6 +13,10 @@ class Empresa extends Model
         'telefone',
         'email',
         'localizacao',
+        'morada',        // ← adicionado
+        'codigo_postal', // ← adicionado
+        'website',       // ← adicionado
+        'observacoes',   // ← adicionado
         'representante',
         'regime',
         'logo',

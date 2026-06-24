@@ -1254,7 +1254,7 @@ body {
 }
 
 .library-table-name span.info {
-  background-color: #5887ff;
+  background-color: #febc01;
 }
 
 .library-table-name span.danger {
@@ -1270,7 +1270,7 @@ body {
 }
 
 .library-table-name span.purple {
-  background-color: #5f2eea;
+  background-color: #febc01;
 }
 
 .dropzone-start svg {
@@ -1369,12 +1369,12 @@ button.disabled:focus {
   flex-wrap: wrap;
   border-radius: 4px;
   padding: 10px 20px;
-  background-color: #2f49d1;
+  background-color: #febc01;
   color: #fff;
 }
 
 .primary-default-btn:hover {
-  background-color: #4661F0;
+  background-color: #febc01;
   color: #fff;
 }
 
@@ -1393,14 +1393,14 @@ button.disabled:focus {
   border-radius: 4px;
   padding: 10px 20px;
   background-color: #fff;
-  color: #2f49d1;
+  color: #febc01;
   font-weight: 500;
   font-size: 14px;
   line-height: 2.43;
 }
 
 .primary-white-btn:hover {
-  color: #4661F0;
+  color: #febc01;
 }
 
 .secondary-default-btn {
@@ -1417,8 +1417,8 @@ button.disabled:focus {
   flex-wrap: wrap;
   border-radius: 4px;
   padding: 10px 20px;
-  border: 2px solid #2f49d1;
-  color: #2f49d1;
+  border: 2px solid #febc01;
+  color: #febc01;
   background-color: transparent;
 }
 
@@ -1441,7 +1441,7 @@ button.disabled:focus {
   border-radius: 4px;
   font-size: 16px;
   line-height: 1.5;
-  color: #2f49d1;
+  color: #febc01;
 }
 
 .sidebar-toggle {
@@ -1623,11 +1623,11 @@ button.disabled:focus {
   -ms-flex-pack: center;
   justify-content: center;
   text-align: center;
-  color: #5f2eea;
+  color: #febc01;
 }
 
 .upgrade-btn:hover {
-  color: #5f2eea;
+  color: #febc01;
   background: rgba(0, 97, 247, 0.15);
 }
 
@@ -1670,8 +1670,8 @@ button.disabled:focus {
 }
 
 .link-info:hover {
-  color: #5887ff;
-  border-bottom-color: #5887ff;
+  color: #febc01;
+  border-bottom-color: #febc01;
 }
 
 .dropdown {
@@ -1715,7 +1715,7 @@ button.disabled:focus {
 }
 
 .dropdown a:hover {
-  color: #2f49d1;
+  color: #febc01;
 }
 
 .badge-pending,
@@ -1744,7 +1744,7 @@ button.disabled:focus {
 }
 
 .badge-active {
-  color: #5887ff;
+  color: #febc01;
   background-color: rgba(88, 135, 255, 0.1);
 }
 
@@ -1993,7 +1993,7 @@ label {
   -webkit-box-pack: justify;
   -ms-flex-pack: justify;
   justify-content: space-between;
-  background-color: #0061f7 !important;
+  background-color: #febc01 !important;
   width: 253px;
   padding: 20px 15px 37px 20px;
   -webkit-transition: 0.5s all;
@@ -2379,7 +2379,7 @@ label {
 
 .main-nav .notification-dropdown-icon.info {
   background-color: rgba(88, 135, 255, 0.1);
-  color: #5887ff;
+  color: #febc01;
 }
 
 .main-nav .notification-dropdown-icon.danger {
@@ -2664,7 +2664,7 @@ label {
 
 .stat-cards-icon.primary {
   background-color: rgba(47, 73, 209, 0.1);
-  color: #2f49d1;
+  color: #febc01;
 }
 
 .stat-cards-icon.warning {
@@ -2674,7 +2674,7 @@ label {
 
 .stat-cards-icon.purple {
   background-color: rgba(95, 46, 234, 0.1);
-  color: #5f2eea;
+  color: #febc01;
 }
 
 .stat-cards-icon.success {
@@ -2863,7 +2863,7 @@ label {
 }
 
 .top-cat-list__subtitle .blue {
-  color: #0061f7;
+  color: #febc01;
   background-color: rgba(116, 51, 255, 0.1);
 }
 
@@ -2883,7 +2883,7 @@ label {
 }
 
 .top-cat-list__subtitle .primary {
-  color: #2f49d1;
+  color: #febc01;
   background-color: rgba(47, 73, 209, 0.1);
 }
 
@@ -3106,8 +3106,8 @@ label {
 }
 
 .footer a:hover {
-  color: #2f49d1;
-  border-color: #2f49d1;
+  color: #febc01;
+  border-color: #febc01;
 }
 
 .form {
@@ -3225,8 +3225,8 @@ label {
 }
 
 .forget-link:hover {
-  color: #2f49d1;
-  border-color: #2f49d1;
+  color: #febc01;
+  border-color: #febc01;
 }
 
 .sign-up__title {

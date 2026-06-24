@@ -6,6 +6,9 @@
     <title>@yield('title') | Elegant Dashboard</title>
 
     <link rel="stylesheet" href="{{ asset('css/style.min.css') }}">
+{{--         <style>
+        .sidebar { background-color: #f6a810 !important; }
+    </style>  --}}
 </head>
 <body>
 
