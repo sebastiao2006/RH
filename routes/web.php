@@ -41,7 +41,17 @@ Route::prefix('folhas-salario')->name('folhas-salario.')->group(function () {
 });
 
 // Recibos
-Route::resource('recibos', ReciboController::class);
+
+ 
+Route::prefix('recibos')->name('recibos.')->group(function () {
+    Route::get('/',              [ReciboController::class, 'index'])       ->name('index');
+    Route::get('/criar',         [ReciboController::class, 'create'])      ->name('create');
+    Route::post('/',             [ReciboController::class, 'store'])        ->name('store');
+    Route::post('/dados-folha',  [ReciboController::class, 'dadosFolha'])  ->name('dados-folha');
+    Route::get('/{id}',          [ReciboController::class, 'show'])         ->name('show');
+    Route::get('/{id}/pdf',      [ReciboController::class, 'exportarPdf']) ->name('pdf');
+    Route::delete('/{id}',       [ReciboController::class, 'destroy'])     ->name('destroy');
+});
 
 // Outros Documentos
 Route::resource('outros-documentos', OutroDocumentoController::class);
