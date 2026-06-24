@@ -17,4 +17,14 @@ class Empresa extends Model
         'regime',
         'logo',
     ];
+
+    public function funcionarios()
+    {
+        return $this->hasMany(Funcionario::class);
+    }
+
+    public function folhasSalario()
+    {
+        return $this->hasMany(FolhaSalario::class);
+    }
 }

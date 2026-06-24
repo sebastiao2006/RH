@@ -44,4 +44,9 @@ class Funcionario extends Model
     {
         return $this->belongsTo(Empresa::class);
     }
+
+    public function folhaItens()
+{
+    return $this->hasMany(FolhaSalarioItem::class);
+}
 }
