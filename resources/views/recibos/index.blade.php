@@ -254,6 +254,13 @@
     </div>
     @endif
 
+    @if(session('error'))
+    <div class="alert-success-custom" style="background:#fef2f2; border-color:#fecaca; border-left-color:#dc3545; color:#991b1b;">
+        <span><i class="bi bi-exclamation-triangle me-2"></i>{{ session('error') }}</span>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:#991b1b;font-size:1rem;line-height:1">×</button>
+    </div>
+    @endif
+
     {{-- Stats --}}
     <div class="stats-row">
         <div class="stat-card">
@@ -373,23 +380,43 @@
                             <span style="font-size:.68rem">{{ $r->gerado_em ? $r->gerado_em->format('H:i') : '' }}</span>
                         </td>
                         <td>
-                            <div class="actions">
-                                <a href="{{ route('recibos.show', $r->id) }}" class="btn-icon" title="Ver recibo">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                <a href="{{ route('recibos.pdf', $r->id) }}" class="btn-icon pdf"
-                                   title="Exportar PDF" target="_blank">
-                                    <i class="bi bi-file-earmark-pdf"></i>
-                                </a>
-                                <form action="{{ route('recibos.destroy', $r->id) }}" method="POST"
-                                      style="display:inline"
-                                      onsubmit="return confirm('Eliminar este recibo?')">
-                                    @csrf @method('DELETE')
-                                    <button class="btn-icon danger" title="Eliminar" type="submit">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
-                            </div>
+                        <div class="actions">
+                            <a href="{{ route('recibos.show', $r->id) }}" class="btn-icon" title="Ver recibo">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ route('recibos.pdf', $r->id) }}" class="btn-icon pdf"
+                            title="Exportar PDF" target="_blank">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                            </a>
+
+                            {{-- ✉️ BOTÃO ENVIAR RECIBO --}}
+                            @php
+                                $emailRecibo = $r->funcionario->email ?? $r->empresa->email ?? null;
+                            @endphp
+                            <form action="{{ route('funcionario.enviar-recibo', $r->funcionario_id) }}"
+                                method="POST"
+                                style="display:inline"
+                                onsubmit="return confirm('Enviar recibo de {{ $r->funcionario->nome ?? 'este funcionário' }} ({{ \Carbon\Carbon::parse($r->mes)->translatedFormat('M Y') }}) para {{ $emailRecibo ?? '(sem e-mail)' }}?')">
+                                @csrf
+                                <input type="hidden" name="recibo_id" value="{{ $r->id }}">
+                                <button type="submit"
+                                        class="btn-icon"
+                                        title="{{ $emailRecibo ? 'Enviar recibo por e-mail' : 'Sem e-mail cadastrado' }}"
+                                        style="{{ $emailRecibo ? 'color:#1a56db' : 'opacity:.35; cursor:not-allowed' }}"
+                                        {{ $emailRecibo ? '' : 'disabled' }}>
+                                    <i class="bi bi-envelope-arrow-up"></i>
+                                </button>
+                            </form>
+
+                            <form action="{{ route('recibos.destroy', $r->id) }}" method="POST"
+                                style="display:inline"
+                                onsubmit="return confirm('Eliminar este recibo?')">
+                                @csrf @method('DELETE')
+                                <button class="btn-icon danger" title="Eliminar" type="submit">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
                         </td>
                     </tr>
                     @empty

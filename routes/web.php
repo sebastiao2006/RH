@@ -6,6 +6,7 @@ use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\FolhaSalarioController;
 use App\Http\Controllers\ReciboController;
 use App\Http\Controllers\OutroDocumentoController;
+use App\Http\Controllers\EmailController;
 
 
 // Dashboard
@@ -57,7 +58,15 @@ Route::prefix('recibos')->name('recibos.')->group(function () {
 Route::resource('outros-documentos', OutroDocumentoController::class);
 
 // Email
-Route::get('/emails', fn() => view('emails.index'))->name('emails.index');
+
+
+Route::post('/empresa/{id}/enviar-folha', [EmailController::class, 'enviarFolhaSalario'])->name('empresa.enviar-folha');
+Route::post('/funcionario/{id}/enviar-recibo', [EmailController::class, 'enviarReciboPagamento'])->name('funcionario.enviar-recibo');
 
 // Settings
 Route::get('/settings', fn() => view('settings.index'))->name('settings.index');
+
+// Rota temporária para não quebrar o sidebar
+Route::get('/emails', function () {
+    return redirect()->route('folhas-salario.index');
+})->name('emails.index');

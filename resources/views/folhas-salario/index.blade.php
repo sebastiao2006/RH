@@ -41,6 +41,21 @@
 </style>
 <div class="fs-page">
 
+        {{-- Alertas de e-mail --}}
+    @if(session('success'))
+        <div style="background:#dcfce7; border-left:4px solid #16a34a; border-radius:var(--radius); padding:.9rem 1.2rem; margin-bottom:1rem; color:#166534; display:flex; align-items:center; gap:.6rem;">
+            <i class="bi bi-check-circle-fill"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div style="background:#fee2e2; border-left:4px solid #dc2626; border-radius:var(--radius); padding:.9rem 1.2rem; margin-bottom:1rem; color:#991b1b; display:flex; align-items:center; gap:.6rem;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            {{ session('error') }}
+        </div>
+    @endif
+
     {{-- Cabeçalho --}}
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div>
@@ -95,17 +110,40 @@
                             <td>{{ $folha->gerado_em ? $folha->gerado_em->format('d/m/Y H:i') : '—' }}</td>
                             <td>{{ $folha->itens->count() }} funcionário(s)</td>
                             <td style="text-align:right">
-                                <div style="display:inline-flex;gap:.4rem">
-                                    <a href="{{ route('folhas-salario.show', $folha->id) }}" class="btn-outline btn-sm">
-                                        <i class="bi bi-eye"></i> Ver
-                                    </a>
-                                    <a href="{{ route('folhas-salario.exportar', ['empresa_id'=>$folha->empresa_id,'mes'=>substr($folha->mes,0,7),'formato'=>'pdf']) }}" class="btn-outline btn-sm" target="_blank">
-                                        <i class="bi bi-file-pdf-fill" style="color:#dc2626"></i> PDF
-                                    </a>
-                                    <a href="{{ route('folhas-salario.exportar', ['empresa_id'=>$folha->empresa_id,'mes'=>substr($folha->mes,0,7),'formato'=>'excel']) }}" class="btn-outline btn-sm" target="_blank">
-                                        <i class="bi bi-file-excel-fill" style="color:#16a34a"></i> Excel
-                                    </a>
-                                </div>
+                            <div style="display:inline-flex;gap:.4rem">
+                                <a href="{{ route('folhas-salario.show', $folha->id) }}" class="btn-outline btn-sm">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                                <a href="{{ route('folhas-salario.exportar', ['empresa_id'=>$folha->empresa_id,'mes'=>substr($folha->mes,0,7),'formato'=>'pdf']) }}" class="btn-outline btn-sm" target="_blank">
+                                    <i class="bi bi-file-pdf-fill" style="color:#dc2626"></i> PDF
+                                </a>
+                                <a href="{{ route('folhas-salario.exportar', ['empresa_id'=>$folha->empresa_id,'mes'=>substr($folha->mes,0,7),'formato'=>'excel']) }}" class="btn-outline btn-sm" target="_blank">
+                                    <i class="bi bi-file-excel-fill" style="color:#16a34a"></i> Excel
+                                </a>
+
+                                {{-- ✉️ BOTÃO ENVIAR FOLHA --}}
+                            @php
+                                $mesFormatado   = \Carbon\Carbon::parse($folha->mes)->translatedFormat('F Y');
+                                $emailEmpresa   = $folha->empresa->email ?? '(sem e-mail)';
+                            @endphp
+
+                            <form action="{{ route('empresa.enviar-folha', $folha->empresa_id) }}"
+                                method="POST"
+                                style="display:inline"
+                                onsubmit="return confirm('Enviar folha de {{ $mesFormatado }} por e-mail para {{ $emailEmpresa }}?')">
+                                @csrf
+                                <input type="hidden" name="folha_id" value="{{ $folha->id }}">
+                                <button type="submit"
+                                        class="btn-outline btn-sm"
+                                        style="color:#1a56db; border-color:#1a56db;"
+                                        @if(empty($folha->empresa->email))
+                                            disabled
+                                            title="A empresa não possui e-mail cadastrado"
+                                        @endif>
+                                    <i class="bi bi-envelope-arrow-up-fill"></i> Enviar
+                                </button>
+                            </form>
+                            </div>
                             </td>
                         </tr>
                         @endforeach
