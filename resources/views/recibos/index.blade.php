@@ -166,22 +166,41 @@
     .date-text { font-size: .75rem; color: var(--muted); }
 
     /* ── Action buttons ── */
-    .actions { display: flex; align-items: center; gap: .35rem; justify-content: flex-end; }
-    .btn-icon {
-        width: 30px; height: 30px;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: #fff;
-        display: inline-flex; align-items: center; justify-content: center;
-        font-size: .8rem;
-        cursor: pointer;
-        color: var(--muted);
-        text-decoration: none;
-        transition: all .15s;
-    }
-    .btn-icon:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
-    .btn-icon.danger:hover { background: #fef2f2; border-color: #dc3545; color: #dc3545; }
-    .btn-icon.pdf:hover    { background: #fef2f2; border-color: #dc3545; color: #dc3545; }
+/* ── Action buttons (substitui .btn-icon) ── */
+.actions { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+
+.btn-act {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: pointer;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all .15s;
+    position: relative;
+}
+.btn-act:hover            { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.btn-act.view:hover       { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+.btn-act.pdf:hover        { background: #fef2f2; border-color: #dc3545; color: #dc3545; }
+.btn-act.mail:hover       { background: #f0fdf4; border-color: #16a34a; color: #16a34a; }
+.btn-act.del:hover        { background: #fef2f2; border-color: #dc3545; color: #dc3545; }
+.btn-act.disabled         { opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+.tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b; color: #fff;
+    font-size: 10px; padding: 3px 7px;
+    border-radius: 4px; white-space: nowrap;
+    pointer-events: none;
+    opacity: 0; transition: opacity .15s; z-index: 10;
+}
+.btn-act:hover .tooltip { opacity: 1; }
+
+.divider { width: 1px; height: 16px; background: var(--border); margin: 0 2px; flex-shrink: 0; }}
 
     /* ── Empty state ── */
     .empty-state {
@@ -380,43 +399,47 @@
                             <span style="font-size:.68rem">{{ $r->gerado_em ? $r->gerado_em->format('H:i') : '' }}</span>
                         </td>
                         <td>
-                        <div class="actions">
-                            <a href="{{ route('recibos.show', $r->id) }}" class="btn-icon" title="Ver recibo">
-                                <i class="bi bi-eye"></i>
-                            </a>
-                            <a href="{{ route('recibos.pdf', $r->id) }}" class="btn-icon pdf"
-                            title="Exportar PDF" target="_blank">
-                                <i class="bi bi-file-earmark-pdf"></i>
-                            </a>
+                            <div class="actions">
 
-                            {{-- ✉️ BOTÃO ENVIAR RECIBO --}}
-                            @php
-                                $emailRecibo = $r->funcionario->email ?? $r->empresa->email ?? null;
-                            @endphp
-                            <form action="{{ route('funcionario.enviar-recibo', $r->funcionario_id) }}"
-                                method="POST"
-                                style="display:inline"
-                                onsubmit="return confirm('Enviar recibo de {{ $r->funcionario->nome ?? 'este funcionário' }} ({{ \Carbon\Carbon::parse($r->mes)->translatedFormat('M Y') }}) para {{ $emailRecibo ?? '(sem e-mail)' }}?')">
-                                @csrf
-                                <input type="hidden" name="recibo_id" value="{{ $r->id }}">
-                                <button type="submit"
-                                        class="btn-icon"
-                                        title="{{ $emailRecibo ? 'Enviar recibo por e-mail' : 'Sem e-mail cadastrado' }}"
-                                        style="{{ $emailRecibo ? 'color:#1a56db' : 'opacity:.35; cursor:not-allowed' }}"
-                                        {{ $emailRecibo ? '' : 'disabled' }}>
-                                    <i class="bi bi-envelope-arrow-up"></i>
-                                </button>
-                            </form>
+                                {{-- Ver --}}
+                                <a href="{{ route('recibos.show', $r->id) }}" class="btn-act view" title="">
+                                    <i class="bi bi-eye"></i>
+                                    <span class="tooltip">Ver recibo</span>
+                                </a>
 
-                            <form action="{{ route('recibos.destroy', $r->id) }}" method="POST"
-                                style="display:inline"
-                                onsubmit="return confirm('Eliminar este recibo?')">
-                                @csrf @method('DELETE')
-                                <button class="btn-icon danger" title="Eliminar" type="submit">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </div>
+                                {{-- PDF --}}
+                                <a href="{{ route('recibos.pdf', $r->id) }}" class="btn-act pdf" target="_blank" title="">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    <span class="tooltip">Exportar PDF</span>
+                                </a>
+
+                                <div class="divider"></div>
+
+                                {{-- Enviar e-mail --}}
+                                @php $emailRecibo = $r->funcionario->email ?? $r->empresa->email ?? null; @endphp
+                                <form action="{{ route('funcionario.enviar-recibo', $r->funcionario_id) }}" method="POST" style="display:contents"
+                                    onsubmit="return confirm('Enviar recibo de {{ $r->funcionario->nome ?? 'este funcionário' }} para {{ $emailRecibo ?? '' }}?')">
+                                    @csrf
+                                    <input type="hidden" name="recibo_id" value="{{ $r->id }}">
+                                    <button type="submit" class="btn-act mail {{ $emailRecibo ? '' : 'disabled' }}" {{ $emailRecibo ? '' : 'disabled' }}>
+                                        <i class="bi bi-send"></i>
+                                        <span class="tooltip">{{ $emailRecibo ? 'Enviar por e-mail' : 'Sem e-mail cadastrado' }}</span>
+                                    </button>
+                                </form>
+
+                                <div class="divider"></div>
+
+                                {{-- Eliminar --}}
+                                <form action="{{ route('recibos.destroy', $r->id) }}" method="POST" style="display:contents"
+                                    onsubmit="return confirm('Eliminar este recibo?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn-act del">
+                                        <i class="bi bi-trash"></i>
+                                        <span class="tooltip">Eliminar</span>
+                                    </button>
+                                </form>
+
+                            </div>
                         </td>
                     </tr>
                     @empty
