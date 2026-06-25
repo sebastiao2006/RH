@@ -10,6 +10,8 @@ use App\Models\FolhaSalario;
 use App\Models\FolhaSalarioItem;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PaymentReceiptMail;
 
 class ReciboController extends Controller
 {
@@ -36,26 +38,26 @@ class ReciboController extends Controller
         ])->orderBy('nome')->get();
 
         $empresasJson = $empresas->map(fn($e) => [
-            'id'              => $e->id,
-            'nome'            => $e->nome,
-            'nif'             => $e->nif       ?? '',
-            'logotipo'        => $e->logo ? asset('storage/' . $e->logo) : null,
-            'contribuinte'    => $e->contribuinte ?? $e->nif ?? '',
-            'email'           => $e->email     ?? '',
-            'telefone'        => $e->telefone  ?? '',
-            'telemovel'       => $e->telemovel ?? '',
-            'endereco'        => $e->endereco  ?? $e->morada ?? '',
-            'conta_bancaria'  => $e->conta_bancaria ?? '',
-            'funcionarios'    => $e->funcionarios->map(fn($f) => [
-                'id'       => $f->id,
-                'nome'     => $f->nome,
-                'funcao'   => $f->cargo       ?? $f->categoria ?? '—',
-                'inss'     => $f->inss        ?? '',
-                'salario_base'    => (float)($f->salario          ?? 0),
-                'sub_transporte'  => (float)($f->sub_transporte   ?? 0),
-                'sub_alimentacao' => (float)($f->sub_alimentacao  ?? 0),
-                'abono'           => (float)($f->abono_falta      ?? 0),
-                'irt'             => (float)($f->irt               ?? 0),
+            'id' => $e->id,
+            'nome' => $e->nome,
+            'nif' => $e->nif ?? '',
+            'logotipo' => $e->logo ? asset('storage/' . $e->logo) : null,
+            'contribuinte' => $e->contribuinte ?? $e->nif ?? '',
+            'email' => $e->email ?? '',
+            'telefone' => $e->telefone ?? '',
+            'telemovel' => $e->telemovel ?? '',
+            'endereco' => $e->endereco ?? $e->morada ?? '',
+            'conta_bancaria' => $e->conta_bancaria ?? '',
+            'funcionarios' => $e->funcionarios->map(fn($f) => [
+                'id' => $f->id,
+                'nome' => $f->nome,
+                'funcao' => $f->cargo ?? $f->categoria ?? '—',
+                'inss' => $f->inss ?? '',
+                'salario_base' => (float) ($f->salario ?? 0),
+                'sub_transporte' => (float) ($f->sub_transporte ?? 0),
+                'sub_alimentacao' => (float) ($f->sub_alimentacao ?? 0),
+                'abono' => (float) ($f->abono_falta ?? 0),
+                'irt' => (float) ($f->irt ?? 0),
             ]),
         ]);
 
@@ -68,9 +70,9 @@ class ReciboController extends Controller
     public function dadosFolha(Request $request)
     {
         $request->validate([
-            'empresa_id'     => 'required|exists:empresas,id',
+            'empresa_id' => 'required|exists:empresas,id',
             'funcionario_id' => 'required|exists:funcionarios,id',
-            'mes'            => 'required|date_format:Y-m',
+            'mes' => 'required|date_format:Y-m',
         ]);
 
         $mesDate = $request->mes . '-01';
@@ -88,18 +90,18 @@ class ReciboController extends Controller
 
             if ($item) {
                 return response()->json([
-                    'fonte'           => 'folha',
-                    'item_id'         => $item->id,
-                    'salario_base'    => (float) $item->salario_base,
-                    'horas_extras'    => (float) $item->horas_extras_val,
-                    'sub_transporte'  => (float) $item->sub_transporte,
+                    'fonte' => 'folha',
+                    'item_id' => $item->id,
+                    'salario_base' => (float) $item->salario_base,
+                    'horas_extras' => (float) $item->horas_extras_val,
+                    'sub_transporte' => (float) $item->sub_transporte,
                     'sub_alimentacao' => (float) $item->sub_alimentacao,
-                    'abono_familia'   => (float) $item->abono_falta,
-                    'vales'           => 0,
-                    'faltas'          => (float) $item->desc_faltas,
-                    'irt'             => (float) $item->irt,
-                    'inss_3'          => (float) $item->inss_3,
-                    'outros_descontos'=> (float) $item->outros_descontos,
+                    'abono_familia' => (float) $item->abono_falta,
+                    'vales' => 0,
+                    'faltas' => (float) $item->desc_faltas,
+                    'irt' => (float) $item->irt,
+                    'inss_3' => (float) $item->inss_3,
+                    'outros_descontos' => (float) $item->outros_descontos,
                 ]);
             }
         }
@@ -107,18 +109,18 @@ class ReciboController extends Controller
         // Fallback: dados cadastrais do funcionário
         $f = Funcionario::findOrFail($request->funcionario_id);
         return response()->json([
-            'fonte'           => 'funcionario',
-            'item_id'         => null,
-            'salario_base'    => (float)($f->salario          ?? 0),
-            'horas_extras'    => 0,
-            'sub_transporte'  => (float)($f->sub_transporte   ?? 0),
-            'sub_alimentacao' => (float)($f->sub_alimentacao  ?? 0),
-            'abono_familia'   => (float)($f->abono_falta      ?? 0),
-            'vales'           => 0,
-            'faltas'          => 0,
-            'irt'             => (float)($f->irt               ?? 0),
-            'inss_3'          => (float)($f->salario ?? 0) * 0.03,
-            'outros_descontos'=> 0,
+            'fonte' => 'funcionario',
+            'item_id' => null,
+            'salario_base' => (float) ($f->salario ?? 0),
+            'horas_extras' => 0,
+            'sub_transporte' => (float) ($f->sub_transporte ?? 0),
+            'sub_alimentacao' => (float) ($f->sub_alimentacao ?? 0),
+            'abono_familia' => (float) ($f->abono_falta ?? 0),
+            'vales' => 0,
+            'faltas' => 0,
+            'irt' => (float) ($f->irt ?? 0),
+            'inss_3' => (float) ($f->salario ?? 0) * 0.03,
+            'outros_descontos' => 0,
         ]);
     }
 
@@ -128,85 +130,85 @@ class ReciboController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'empresa_id'            => 'required|exists:empresas,id',
-            'funcionario_id'        => 'required|exists:funcionarios,id',
-            'mes'                   => 'required|date_format:Y-m',
-            'fecho_ponto'           => 'nullable|date',
-            'modo_pagamento'        => 'nullable|string|max:255',
-            'conta_bancaria'        => 'nullable|string|max:255',
+            'empresa_id' => 'required|exists:empresas,id',
+            'funcionario_id' => 'required|exists:funcionarios,id',
+            'mes' => 'required|date_format:Y-m',
+            'fecho_ponto' => 'nullable|date',
+            'modo_pagamento' => 'nullable|string|max:255',
+            'conta_bancaria' => 'nullable|string|max:255',
             'folha_salario_item_id' => 'nullable|integer',
 
             // Remunerações
-            'salario_base'          => 'required|numeric|min:0',
-            'horas_extras'          => 'nullable|numeric|min:0',
-            'sub_transporte'        => 'nullable|numeric|min:0',
-            'sub_alimentacao'       => 'nullable|numeric|min:0',
-            'premio_assiduidade'    => 'nullable|numeric|min:0',
-            'premio_produtividade'  => 'nullable|numeric|min:0',
-            'abono_familia'         => 'nullable|numeric|min:0',
+            'salario_base' => 'required|numeric|min:0',
+            'horas_extras' => 'nullable|numeric|min:0',
+            'sub_transporte' => 'nullable|numeric|min:0',
+            'sub_alimentacao' => 'nullable|numeric|min:0',
+            'premio_assiduidade' => 'nullable|numeric|min:0',
+            'premio_produtividade' => 'nullable|numeric|min:0',
+            'abono_familia' => 'nullable|numeric|min:0',
 
             // Descontos
-            'vales'                 => 'nullable|numeric|min:0',
-            'faltas'                => 'nullable|numeric|min:0',
-            'dias_nao_trabalhados'  => 'nullable|numeric|min:0',
-            'irt'                   => 'nullable|numeric|min:0',
-            'inss_3'                => 'nullable|numeric|min:0',
-            'outros_descontos'      => 'nullable|numeric|min:0',
+            'vales' => 'nullable|numeric|min:0',
+            'faltas' => 'nullable|numeric|min:0',
+            'dias_nao_trabalhados' => 'nullable|numeric|min:0',
+            'irt' => 'nullable|numeric|min:0',
+            'inss_3' => 'nullable|numeric|min:0',
+            'outros_descontos' => 'nullable|numeric|min:0',
         ]);
 
         // Calcular totais
         $totalRem = array_sum([
             $data['salario_base'],
-            $data['horas_extras']          ?? 0,
-            $data['sub_transporte']        ?? 0,
-            $data['sub_alimentacao']       ?? 0,
-            $data['premio_assiduidade']    ?? 0,
-            $data['premio_produtividade']  ?? 0,
-            $data['abono_familia']         ?? 0,
+            $data['horas_extras'] ?? 0,
+            $data['sub_transporte'] ?? 0,
+            $data['sub_alimentacao'] ?? 0,
+            $data['premio_assiduidade'] ?? 0,
+            $data['premio_produtividade'] ?? 0,
+            $data['abono_familia'] ?? 0,
         ]);
 
         $totalDesc = array_sum([
-            $data['vales']                 ?? 0,
-            $data['faltas']                ?? 0,
-            $data['dias_nao_trabalhados']  ?? 0,
-            $data['irt']                   ?? 0,
-            $data['inss_3']                ?? 0,
-            $data['outros_descontos']      ?? 0,
+            $data['vales'] ?? 0,
+            $data['faltas'] ?? 0,
+            $data['dias_nao_trabalhados'] ?? 0,
+            $data['irt'] ?? 0,
+            $data['inss_3'] ?? 0,
+            $data['outros_descontos'] ?? 0,
         ]);
 
         $liquido = $totalRem - $totalDesc;
 
         $recibo = Recibo::updateOrCreate(
             [
-                'empresa_id'     => $data['empresa_id'],
+                'empresa_id' => $data['empresa_id'],
                 'funcionario_id' => $data['funcionario_id'],
-                'mes'            => $data['mes'] . '-01',
+                'mes' => $data['mes'] . '-01',
             ],
             [
                 'folha_salario_item_id' => $data['folha_salario_item_id'] ?? null,
-                'fecho_ponto'           => $data['fecho_ponto']           ?? null,
-                'modo_pagamento'        => $data['modo_pagamento']        ?? 'Transferência Bancária',
-                'conta_bancaria'        => $data['conta_bancaria']        ?? null,
+                'fecho_ponto' => $data['fecho_ponto'] ?? null,
+                'modo_pagamento' => $data['modo_pagamento'] ?? 'Transferência Bancária',
+                'conta_bancaria' => $data['conta_bancaria'] ?? null,
 
-                'salario_base'          => $data['salario_base'],
-                'horas_extras'          => $data['horas_extras']          ?? 0,
-                'sub_transporte'        => $data['sub_transporte']        ?? 0,
-                'sub_alimentacao'       => $data['sub_alimentacao']       ?? 0,
-                'premio_assiduidade'    => $data['premio_assiduidade']    ?? 0,
-                'premio_produtividade'  => $data['premio_produtividade']  ?? 0,
-                'abono_familia'         => $data['abono_familia']         ?? 0,
-                'total_remuneracoes'    => $totalRem,
+                'salario_base' => $data['salario_base'],
+                'horas_extras' => $data['horas_extras'] ?? 0,
+                'sub_transporte' => $data['sub_transporte'] ?? 0,
+                'sub_alimentacao' => $data['sub_alimentacao'] ?? 0,
+                'premio_assiduidade' => $data['premio_assiduidade'] ?? 0,
+                'premio_produtividade' => $data['premio_produtividade'] ?? 0,
+                'abono_familia' => $data['abono_familia'] ?? 0,
+                'total_remuneracoes' => $totalRem,
 
-                'vales'                 => $data['vales']                 ?? 0,
-                'faltas'                => $data['faltas']                ?? 0,
-                'dias_nao_trabalhados'  => $data['dias_nao_trabalhados']  ?? 0,
-                'irt'                   => $data['irt']                   ?? 0,
-                'inss_3'                => $data['inss_3']                ?? 0,
-                'outros_descontos'      => $data['outros_descontos']      ?? 0,
-                'total_descontos'       => $totalDesc,
+                'vales' => $data['vales'] ?? 0,
+                'faltas' => $data['faltas'] ?? 0,
+                'dias_nao_trabalhados' => $data['dias_nao_trabalhados'] ?? 0,
+                'irt' => $data['irt'] ?? 0,
+                'inss_3' => $data['inss_3'] ?? 0,
+                'outros_descontos' => $data['outros_descontos'] ?? 0,
+                'total_descontos' => $totalDesc,
 
-                'liquido'               => $liquido,
-                'gerado_em'             => now(),
+                'liquido' => $liquido,
+                'gerado_em' => now(),
             ]
         );
 
@@ -244,4 +246,41 @@ class ReciboController extends Controller
         Recibo::findOrFail($id)->delete();
         return redirect()->route('recibos.index')->with('success', 'Recibo eliminado.');
     }
+
+
+    public function enviarRecibo(Request $request, $funcionarioId)
+    {
+        $request->validate(['recibo_id' => 'required|exists:recibos,id']);
+
+        $funcionario = Funcionario::findOrFail($funcionarioId);
+        $recibo = Recibo::with(['empresa', 'funcionario'])->findOrFail($request->recibo_id);
+
+        $email = $funcionario->email ?? $recibo->empresa->email ?? null;
+
+        if (!$email) {
+            return back()->with('error', 'Nenhum e-mail cadastrado para este funcionário.');
+        }
+
+        try {
+            // Gera o PDF e guarda em ficheiro temporário
+            $pdf = Pdf::loadView('recibos.pdf', compact('recibo'))
+                ->setPaper([0, 0, 595, 842], 'portrait');
+
+            $caminho = tempnam(sys_get_temp_dir(), 'recibo_') . '.pdf';
+            file_put_contents($caminho, $pdf->output());
+
+            // Envia usando o Mailable correcto
+            Mail::to($email, $funcionario->nome)
+                ->send(new PaymentReceiptMail($recibo, $funcionario, $caminho));
+
+            // Apaga o ficheiro temporário
+            @unlink($caminho);
+
+            return back()->with('success', 'Recibo enviado para ' . $email);
+
+        } catch (\Exception $e) {
+            return back()->with('error', 'Erro ao enviar o recibo: ' . $e->getMessage());
+        }
+    }
+
 }

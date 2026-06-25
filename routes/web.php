@@ -70,3 +70,7 @@ Route::get('/settings', fn() => view('settings.index'))->name('settings.index');
 Route::get('/emails', function () {
     return redirect()->route('folhas-salario.index');
 })->name('emails.index');
+
+/* Route::post('/funcionario/{funcionario}/enviar-recibo', 
+    [FuncionarioController::class, 'enviarRecibo']
+)->name('funcionario.enviar-recibo'); */

@@ -35,8 +35,8 @@ class Funcionario extends Model
 
     protected $casts = [
         'data_nascimento' => 'date',
-        'data_admissao'   => 'date',
-        'salario'         => 'decimal:2',
+        'data_admissao' => 'date',
+        'salario' => 'decimal:2',
     ];
 
     // ── Relações ──────────────────────────────────
@@ -46,7 +46,13 @@ class Funcionario extends Model
     }
 
     public function folhaItens()
-{
-    return $this->hasMany(FolhaSalarioItem::class);
-}
+    {
+        return $this->hasMany(FolhaSalarioItem::class);
+    }
+
+    public function recibos()
+    {
+        return $this->hasMany(Recibo::class);
+    }
+
 }

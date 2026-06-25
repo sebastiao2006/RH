@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+
 class EmailController extends Controller
 {
     // -------------------------------------------------------------------------
@@ -34,47 +35,47 @@ class EmailController extends Controller
 
         // Carrega a folha pelo ID enviado no form (input hidden folha_id)
         $folhaId = $request->input('folha_id');
-        $folha   = \App\Models\FolhaSalario::with('itens.funcionario')
-                        ->where('empresa_id', $id)
-                        ->when($folhaId, fn($q) => $q->where('id', $folhaId))
-                        ->latest()
-                        ->firstOrFail();
+        $folha = \App\Models\FolhaSalario::with('itens.funcionario')
+            ->where('empresa_id', $id)
+            ->when($folhaId, fn($q) => $q->where('id', $folhaId))
+            ->latest()
+            ->firstOrFail();
 
         // Monta $funcionarios igual ao FolhaSalarioController::exportar()
         $funcionarios = $folha->itens->map(fn($item) => [
-            'nome'              => $item->funcionario->nome,
-            'categoria'         => $item->funcionario->cargo ?? '—',
-            'salario_base'      => (float) $item->salario_base,
-            'transporte'        => (float) $item->sub_transporte,
-            'alimentacao'       => (float) $item->sub_alimentacao,
-            'abono'             => (float) $item->abono_falta,
+            'nome' => $item->funcionario->nome,
+            'categoria' => $item->funcionario->cargo ?? '—',
+            'salario_base' => (float) $item->salario_base,
+            'transporte' => (float) $item->sub_transporte,
+            'alimentacao' => (float) $item->sub_alimentacao,
+            'abono' => (float) $item->abono_falta,
             'horas_extras_perc' => (float) $item->horas_extras_perc,
-            'horas_extras_val'  => (float) $item->horas_extras_val,
-            'faltas'            => (float) $item->faltas,
-            'desc_faltas'       => (float) $item->desc_faltas,
-            'outros_descontos'  => (float) $item->outros_descontos,
-            'bruto'             => (float) $item->salario_bruto,
-            'inss3'             => (float) $item->inss_3,
-            'inss8'             => (float) $item->inss_8,
-            'irt'               => (float) $item->irt,
-            'liquido'           => (float) $item->salario_liquido,
+            'horas_extras_val' => (float) $item->horas_extras_val,
+            'faltas' => (float) $item->faltas,
+            'desc_faltas' => (float) $item->desc_faltas,
+            'outros_descontos' => (float) $item->outros_descontos,
+            'bruto' => (float) $item->salario_bruto,
+            'inss3' => (float) $item->inss_3,
+            'inss8' => (float) $item->inss_8,
+            'irt' => (float) $item->irt,
+            'liquido' => (float) $item->salario_liquido,
         ]);
 
         // Totais
         $totais = [
-            'base'        => $funcionarios->sum('salario_base'),
-            'trans'       => $funcionarios->sum('transporte'),
-            'alim'        => $funcionarios->sum('alimentacao'),
-            'abono'       => $funcionarios->sum('abono'),
-            'hex'         => $funcionarios->sum('horas_extras_val'),
-            'bruto'       => $funcionarios->sum('bruto'),
-            'inss3'       => $funcionarios->sum('inss3'),
-            'inss8'       => $funcionarios->sum('inss8'),
-            'irt'         => $funcionarios->sum('irt'),
-            'faltas'      => $funcionarios->sum('faltas'),
-            'dfalt'       => $funcionarios->sum('desc_faltas'),
-            'outros'      => $funcionarios->sum('outros_descontos'),
-            'liq'         => $funcionarios->sum('liquido'),
+            'base' => $funcionarios->sum('salario_base'),
+            'trans' => $funcionarios->sum('transporte'),
+            'alim' => $funcionarios->sum('alimentacao'),
+            'abono' => $funcionarios->sum('abono'),
+            'hex' => $funcionarios->sum('horas_extras_val'),
+            'bruto' => $funcionarios->sum('bruto'),
+            'inss3' => $funcionarios->sum('inss3'),
+            'inss8' => $funcionarios->sum('inss8'),
+            'irt' => $funcionarios->sum('irt'),
+            'faltas' => $funcionarios->sum('faltas'),
+            'dfalt' => $funcionarios->sum('desc_faltas'),
+            'outros' => $funcionarios->sum('outros_descontos'),
+            'liq' => $funcionarios->sum('liquido'),
         ];
 
         // Etiqueta do mês
@@ -82,11 +83,15 @@ class EmailController extends Controller
 
         try {
             $pdf = Pdf::loadView('folhas-salario.pdf', compact(
-                'empresa', 'funcionarios', 'mesLabel', 'totais', 'folha'
+                'empresa',
+                'funcionarios',
+                'mesLabel',
+                'totais',
+                'folha'
             ))->setPaper('a3', 'landscape');
 
             $nomeArquivo = 'folha_salario_' . $empresa->id . '_' . now()->format('YmdHis') . '.pdf';
-            $caminho     = storage_path('app/temp/' . $nomeArquivo);
+            $caminho = storage_path('app/temp/' . $nomeArquivo);
 
             if (!file_exists(storage_path('app/temp'))) {
                 mkdir(storage_path('app/temp'), 0755, true);
@@ -127,54 +132,46 @@ class EmailController extends Controller
      */
     public function enviarReciboPagamento(Request $request, int $id)
     {
-        // 1. Carrega o funcionário com os relacionamentos necessários
         $funcionario = Funcionario::with('empresa')->findOrFail($id);
 
-        // 2. Validação: funcionário tem e-mail cadastrado?
-        //    Se o seu sistema envia para o e-mail da empresa, ajuste conforme necessário.
         $emailDestino = $funcionario->email ?? $funcionario->empresa->email ?? null;
 
         if (empty($emailDestino)) {
             return redirect()->back()
-                ->with('error', 'O funcionário não possui e-mail cadastrado. Cadastre um e-mail antes de enviar.');
+                ->with('error', 'O funcionário não possui e-mail cadastrado.');
         }
 
-        // 3. Carrega o recibo mais recente do funcionário
-        //    Adapte o relacionamento/model ao nome real usado no seu sistema.
-        $recibo = $funcionario->recibos()
+        // Usa o recibo_id enviado pelo form, ou o mais recente
+        $reciboId = $request->input('recibo_id');
+        $recibo = \App\Models\Recibo::with(['empresa', 'funcionario'])
+            ->where('funcionario_id', $id)
+            ->when($reciboId, fn($q) => $q->where('id', $reciboId))
             ->latest()
             ->first();
 
         if (!$recibo) {
             return redirect()->back()
-                ->with('error', 'Nenhum recibo encontrado para este funcionário. Gere o recibo antes de enviar.');
+                ->with('error', 'Nenhum recibo encontrado para este funcionário.');
         }
 
         try {
-            // 4. Gera o PDF usando a mesma view já existente no sistema
-            //    Altere 'recibo_pagamento' pelo nome real da sua view de PDF.
-            $pdf = Pdf::loadView('pdf.recibo_pagamento', [
-                'funcionario' => $funcionario,
-                'recibo'      => $recibo,
-            ]);
+            $pdf = Pdf::loadView('recibos.pdf', compact('recibo'))
+                ->setPaper([0, 0, 595, 842], 'portrait');
 
-            // 5. Salva o PDF temporariamente no disco
             $nomeArquivo = 'recibo_' . $funcionario->id . '_' . now()->format('YmdHis') . '.pdf';
-            $caminho     = storage_path('app/temp/' . $nomeArquivo);
+            $caminho = storage_path('app/temp/' . $nomeArquivo);
 
-            // Garante que o diretório temporário existe
             if (!file_exists(storage_path('app/temp'))) {
                 mkdir(storage_path('app/temp'), 0755, true);
             }
 
             file_put_contents($caminho, $pdf->output());
 
-            // 6. Envia o e-mail com o PDF anexado
+            // ✅ Ordem correta: recibo primeiro, funcionario segundo
             Mail::to($emailDestino)->send(
-                new PaymentReceiptMail($funcionario, $recibo, $caminho)
+                new PaymentReceiptMail($recibo, $funcionario, $caminho)
             );
 
-            // 7. Remove o arquivo temporário
             if (file_exists($caminho)) {
                 unlink($caminho);
             }
@@ -183,7 +180,6 @@ class EmailController extends Controller
                 ->with('success', 'Recibo enviado com sucesso para ' . $emailDestino . '.');
 
         } catch (\Exception $e) {
-            // Remove arquivo temporário em caso de erro
             if (isset($caminho) && file_exists($caminho)) {
                 unlink($caminho);
             }

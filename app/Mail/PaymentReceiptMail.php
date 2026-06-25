@@ -2,66 +2,42 @@
 
 namespace App\Mail;
 
+use App\Models\Recibo;
+use App\Models\Funcionario;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
 
 class PaymentReceiptMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $funcionario;
-    public $recibo;
-    public string $pdfPath;
+    public Recibo $recibo;
+    public Funcionario $funcionario;
+    public string $caminho;
 
-    /**
-     * Create a new message instance.
-     */
-    public function __construct($funcionario, $recibo, string $pdfPath)
+    public function __construct(Recibo $recibo, Funcionario $funcionario, string $caminho)
     {
-        $this->funcionario = $funcionario;
         $this->recibo      = $recibo;
-        $this->pdfPath     = $pdfPath;
+        $this->funcionario = $funcionario;
+        $this->caminho     = $caminho;
     }
 
-    /**
-     * Get the message envelope.
-     */
-    public function envelope(): Envelope
+    public function build(): self
     {
-        return new Envelope(
-            subject: 'Recibo de Pagamento — ' . $this->funcionario->nome,
-        );
-    }
+        $nomeAnexo = 'recibo-' . $this->funcionario->nome
+                   . '-' . $this->recibo->mes->format('Y-m') . '.pdf';
 
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
-    {
-        return new Content(
-            view: 'emails.payment_receipt',
-            with: [
-                'funcionario' => $this->funcionario,
-                'recibo'      => $this->recibo,
-            ],
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
-    {
-        return [
-            Attachment::fromPath($this->pdfPath)
-                ->as('recibo_pagamento_' . $this->funcionario->nome . '.pdf')
-                ->withMime('application/pdf'),
-        ];
+        return $this
+            ->subject('Recibo de Vencimento – ' . $this->recibo->mes->translatedFormat('F Y'))
+            ->html(
+                'Prezado(a) ' . $this->funcionario->nome . ',<br><br>' .
+                'Segue em anexo o seu recibo de vencimento referente a <strong>' .
+                $this->recibo->mes->translatedFormat('F Y') . '</strong>.<br><br>Cumprimentos.'
+            )
+            ->attach($this->caminho, [
+                'as'   => $nomeAnexo,
+                'mime' => 'application/pdf',
+            ]);
     }
 }
