@@ -50,7 +50,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #4361ee;
+        color: #0153b4;
         font-size: 1rem;
     }
     .emp-card-body {
@@ -93,7 +93,7 @@
         align-items: center;
         gap: 28px;
         background: #f8f9ff;
-        border: 1.5px dashed #c5caff;
+        border: 1.5px dashed #0153b4;
         border-radius: 14px;
         padding: 24px;
         margin-bottom: 28px;
@@ -101,7 +101,7 @@
         transition: border-color .2s, background .2s;
     }
     .emp-logo-section:hover {
-        border-color: #4361ee;
+        border-color: #0153b4;
         background: #f0f2ff;
     }
     .emp-logo-preview {
@@ -152,7 +152,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #4361ee;
+        background: #0153b4;
         color: #fff;
         border: none;
         border-radius: 8px;
@@ -162,7 +162,7 @@
         cursor: pointer;
         transition: background .2s;
     }
-    .emp-logo-btn:hover { background: #3451d1; }
+    .emp-logo-btn:hover { background: #0153b4; }
 
     /* ── Separador de secção ── */
     .emp-section-label {
@@ -230,7 +230,7 @@
     .emp-field input::placeholder { color: #b0b0c8; }
     .emp-field input:focus,
     .emp-field select:focus {
-        border-color: #4361ee;
+        border-color: #0153b4;
         box-shadow: 0 0 0 3px rgba(67,97,238,.12);
     }
     .emp-field input.is-invalid,
@@ -293,13 +293,13 @@
         flex-shrink: 0;
     }
     .regime-badge input[type="radio"]:checked + label {
-        border-color: #4361ee;
+        border-color: #0153b4;
         background: #eef0ff;
-        color: #4361ee;
+        color: #0153b4;
     }
     .regime-badge input[type="radio"]:checked + label .dot {
-        border-color: #4361ee;
-        background: #4361ee;
+        border-color: #0153b4;
+        background: #0153b4;
         box-shadow: inset 0 0 0 2px #fff;
     }
 
@@ -327,12 +327,12 @@
         font-family: inherit;
     }
     .emp-btn-primary {
-        background: #4361ee;
+        background: #0153b4;
         color: #fff;
         box-shadow: 0 4px 12px rgba(67,97,238,.3);
     }
     .emp-btn-primary:hover {
-        background: #3451d1;
+        background: #0153b4;
         box-shadow: 0 6px 18px rgba(67,97,238,.4);
         transform: translateY(-1px);
     }

@@ -7,12 +7,12 @@ use App\Http\Controllers\FolhaSalarioController;
 use App\Http\Controllers\ReciboController;
 use App\Http\Controllers\OutroDocumentoController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\DashboardController;
 
 
 // Dashboard
-Route::get('/', function () {
-    return view('dashboard');
-})->name('dashboard');
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
 
 // Empresas
 Route::resource('empresas', EmpresaController::class);

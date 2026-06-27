@@ -7,9 +7,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="{{ asset('css/style.min.css') }}">
-{{--         <style>
-        .sidebar { background-color: #f6a810 !important; }
-    </style>  --}}
+        <style>
+        .sidebar { background-color: #0153b4!important; }
+    </style>  
 </head>
 <body>
 

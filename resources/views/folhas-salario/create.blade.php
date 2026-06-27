@@ -7,8 +7,8 @@
 <style>
     /* ─── Tokens ─── */
     :root {
-        --brand:       #1a3c5e;
-        --brand-mid:   #2563a8;
+        --brand:       #0153b4;
+        --brand-mid:   #0153b4;
         --brand-pale:  #e8f0f8;
         --success:     #16a34a;
         --success-pale:#dcfce7;

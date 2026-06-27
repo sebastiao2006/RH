@@ -5,7 +5,7 @@
 @section('content')
 <style>
     :root {
-        --primary: #1a3c5e;
+        --primary: #0153b4;
         --primary-light: #e8eef5;
         --danger: #dc3545;
         --success: #198754;
