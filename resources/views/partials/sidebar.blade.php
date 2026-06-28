@@ -134,8 +134,8 @@
 
                 {{-- Email --}}
                 <li>
-                    <a href="{{ route('emails.index') }}"
-                       class="{{ request()->routeIs('emails.*') ? 'active' : '' }}">
+                    <a href="{{ route('caixa-email.index') }}"
+   class="{{ request()->routeIs('caixa-email.*') ? 'active' : '' }}">
                         <span class="icon message" aria-hidden="true"></span>
                         Email
                     </a>

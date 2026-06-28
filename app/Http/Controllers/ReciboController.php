@@ -248,39 +248,62 @@ class ReciboController extends Controller
     }
 
 
-    public function enviarRecibo(Request $request, $funcionarioId)
-    {
-        $request->validate(['recibo_id' => 'required|exists:recibos,id']);
+public function enviarRecibo(Request $request, $funcionarioId)
+{
+    $request->validate(['recibo_id' => 'required|exists:recibos,id']);
 
-        $funcionario = Funcionario::findOrFail($funcionarioId);
-        $recibo = Recibo::with(['empresa', 'funcionario'])->findOrFail($request->recibo_id);
+    $funcionario = Funcionario::findOrFail($funcionarioId);
+    $recibo = Recibo::with(['empresa', 'funcionario'])->findOrFail($request->recibo_id);
 
-        $email = $funcionario->email ?? $recibo->empresa->email ?? null;
+    $email = $funcionario->email ?? $recibo->empresa->email ?? null;
 
-        if (!$email) {
-            return back()->with('error', 'Nenhum e-mail cadastrado para este funcionário.');
-        }
-
-        try {
-            // Gera o PDF e guarda em ficheiro temporário
-            $pdf = Pdf::loadView('recibos.pdf', compact('recibo'))
-                ->setPaper([0, 0, 595, 842], 'portrait');
-
-            $caminho = tempnam(sys_get_temp_dir(), 'recibo_') . '.pdf';
-            file_put_contents($caminho, $pdf->output());
-
-            // Envia usando o Mailable correcto
-            Mail::to($email, $funcionario->nome)
-                ->send(new PaymentReceiptMail($recibo, $funcionario, $caminho));
-
-            // Apaga o ficheiro temporário
-            @unlink($caminho);
-
-            return back()->with('success', 'Recibo enviado para ' . $email);
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'Erro ao enviar o recibo: ' . $e->getMessage());
-        }
+    if (!$email) {
+        return back()->with('error', 'Nenhum e-mail cadastrado para este funcionário.');
     }
+
+    $mesLabel = $recibo->mes->translatedFormat('F Y');
+
+    $log = \App\Models\EmailLog::create([
+        'tipo'               => 'recibo',
+        'destinatario_email' => $email,
+        'destinatario_nome'  => $funcionario->nome,
+        'assunto'            => 'Recibo de Vencimento — ' . $mesLabel,
+        'status'             => 'pendente',
+        'enviado_por'        => auth()->id(),
+        'referencia_type'    => Recibo::class,
+        'referencia_id'      => $recibo->id,
+    ]);
+
+    try {
+        $pdf = Pdf::loadView('recibos.pdf', compact('recibo'))
+            ->setPaper([0, 0, 595, 842], 'portrait');
+
+        $caminho = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'recibo_' . uniqid() . '.pdf';
+        file_put_contents($caminho, $pdf->output());
+
+        Mail::to($email, $funcionario->nome)
+            ->send(new PaymentReceiptMail($recibo, $funcionario, $caminho));
+
+        @unlink($caminho);
+
+        $log->update([
+            'status'     => 'enviado',
+            'enviado_em' => now(),
+            'nome_anexo' => 'recibo-' . $funcionario->nome . '-' . $recibo->mes->format('Y-m') . '.pdf',
+        ]);
+
+        return back()->with('success', 'Recibo enviado para ' . $email);
+
+    } catch (\Throwable $e) {
+        if (isset($caminho) && file_exists($caminho)) @unlink($caminho);
+
+        $log->update([
+            'status' => 'falhou',
+            'erro'   => $e->getMessage(),
+        ]);
+
+        return back()->with('error', 'Erro ao enviar o recibo: ' . $e->getMessage());
+    }
+}
 
 }

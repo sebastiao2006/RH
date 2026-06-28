@@ -8,6 +8,8 @@ use App\Http\Controllers\ReciboController;
 use App\Http\Controllers\OutroDocumentoController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CaixaEmailController;
+
 
 
 // Dashboard
@@ -66,10 +68,18 @@ Route::post('/funcionario/{id}/enviar-recibo', [EmailController::class, 'enviarR
 // Settings
 Route::get('/settings', fn() => view('settings.index'))->name('settings.index');
 
-// Rota temporária para não quebrar o sidebar
-Route::get('/emails', function () {
-    return redirect()->route('folhas-salario.index');
-})->name('emails.index');
+
+
+
+
+    Route::prefix('caixa-email')->name('caixa-email.')->group(function () {
+        Route::get('/',                [CaixaEmailController::class, 'index'])  ->name('index');
+        Route::get('/{caixaEmail}',    [CaixaEmailController::class, 'show'])   ->name('show');
+        Route::delete('/{caixaEmail}', [CaixaEmailController::class, 'destroy'])->name('destroy');
+    });
+
+
+
 
 /* Route::post('/funcionario/{funcionario}/enviar-recibo', 
     [FuncionarioController::class, 'enviarRecibo']
