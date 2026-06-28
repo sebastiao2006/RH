@@ -1,13 +1,19 @@
+@auth
+{{-- conteúdo da view --}}
+@else
+    {{ abort(403) }}
+@endauth
+
 {{-- ! Sidebar --}}
 <aside class="sidebar">
     <div class="sidebar-start">
         <div class="sidebar-head">
             <a href="{{ route('dashboard') }}" class="logo-wrapper" title="Home">
                 <span class="sr-only">Home</span>
-                <span class="icon logo" aria-hidden="true"></span>
+                {{-- <span class="icon logo" aria-hidden="true"></span> --}}
                 <div class="logo-text">
-                    <span class="logo-title">Elegant</span>
-                    <span class="logo-subtitle">Dashboard</span>
+                    <span class="logo-title">RH</span>
+                    <span class="logo-subtitle">Docs</span>
                 </div>
             </a>
             <button class="sidebar-toggle transparent-btn" title="Menu" type="button">
@@ -21,8 +27,7 @@
 
                 {{-- Dashboard --}}
                 <li>
-                    <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                       href="{{ route('dashboard') }}">
+                    <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
                         <span class="icon home" aria-hidden="true"></span>
                         Dashboard
                     </a>
@@ -41,13 +46,13 @@
                     <ul class="cat-sub-menu">
                         <li>
                             <a href="{{ route('empresas.index') }}"
-                               class="{{ request()->routeIs('empresas.index') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('empresas.index') ? 'active' : '' }}">
                                 Todas as Empresas
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('empresas.create') }}"
-                               class="{{ request()->routeIs('empresas.create') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('empresas.create') ? 'active' : '' }}">
                                 Nova Empresa
                             </a>
                         </li>
@@ -67,13 +72,13 @@
                     <ul class="cat-sub-menu">
                         <li>
                             <a href="{{ route('funcionarios.index') }}"
-                               class="{{ request()->routeIs('funcionarios.index') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('funcionarios.index') ? 'active' : '' }}">
                                 Lista de Funcionários
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('funcionarios.create') }}"
-                               class="{{ request()->routeIs('funcionarios.create') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('funcionarios.create') ? 'active' : '' }}">
                                 Novo Funcionário
                             </a>
                         </li>
@@ -82,7 +87,8 @@
 
                 {{-- Folha de Salário --}}
                 <li>
-                    <a class="show-cat-btn {{ request()->routeIs('folhas-salario.*') ? 'active' : '' }}" href="#">
+                    <a class="show-cat-btn {{ request()->routeIs('folhas-salario.*') ? 'active' : '' }}"
+                        href="#">
                         <span class="icon document" aria-hidden="true"></span>
                         Folha de Salário
                         <span class="category__btn transparent-btn" title="Abrir lista">
@@ -93,13 +99,13 @@
                     <ul class="cat-sub-menu">
                         <li>
                             <a href="{{ route('folhas-salario.index') }}"
-                               class="{{ request()->routeIs('folhas-salario.index') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('folhas-salario.index') ? 'active' : '' }}">
                                 Todas as Folhas
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('folhas-salario.create') }}"
-                               class="{{ request()->routeIs('folhas-salario.create') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('folhas-salario.create') ? 'active' : '' }}">
                                 Gerar Nova Folha
                             </a>
                         </li>
@@ -119,13 +125,13 @@
                     <ul class="cat-sub-menu">
                         <li>
                             <a href="{{ route('recibos.index') }}"
-                               class="{{ request()->routeIs('recibos.index') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('recibos.index') ? 'active' : '' }}">
                                 Todos os Recibos
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('recibos.create') }}"
-                               class="{{ request()->routeIs('recibos.create') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('recibos.create') ? 'active' : '' }}">
                                 Gerar Novo Recibo
                             </a>
                         </li>
@@ -135,11 +141,12 @@
                 {{-- Email --}}
                 <li>
                     <a href="{{ route('caixa-email.index') }}"
-   class="{{ request()->routeIs('caixa-email.*') ? 'active' : '' }}">
+                        class="{{ request()->routeIs('caixa-email.*') ? 'active' : '' }}">
                         <span class="icon message" aria-hidden="true"></span>
                         Email
                     </a>
-                    <span class="msg-counter">7</span>
+                    {{-- DEPOIS --}}
+                    <span class="msg-counter">{{ $totalEmailsSidebar }}</span>
                 </li>
 
             </ul>
@@ -150,7 +157,8 @@
 
                 {{-- Outros Documentos --}}
                 <li>
-                    <a class="show-cat-btn {{ request()->routeIs('outros-documentos.*') ? 'active' : '' }}" href="#">
+                    <a class="show-cat-btn {{ request()->routeIs('outros-documentos.*') ? 'active' : '' }}"
+                        href="#">
                         <span class="icon edit" aria-hidden="true"></span>
                         Outros Documentos
                         <span class="category__btn transparent-btn" title="Abrir lista">
@@ -161,13 +169,13 @@
                     <ul class="cat-sub-menu">
                         <li>
                             <a href="{{ route('outros-documentos.index') }}"
-                               class="{{ request()->routeIs('outros-documentos.index') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('outros-documentos.index') ? 'active' : '' }}">
                                 Todos os Documentos
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('outros-documentos.create') }}"
-                               class="{{ request()->routeIs('outros-documentos.create') ? 'active' : '' }}">
+                                class="{{ request()->routeIs('outros-documentos.create') ? 'active' : '' }}">
                                 Novo Documento
                             </a>
                         </li>
@@ -177,7 +185,7 @@
                 {{-- Settings --}}
                 <li>
                     <a href="{{ route('settings.index') }}"
-                       class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                        class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">
                         <span class="icon setting" aria-hidden="true"></span>
                         Definições
                     </a>

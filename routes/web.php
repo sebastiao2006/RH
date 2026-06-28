@@ -9,78 +9,80 @@ use App\Http\Controllers\OutroDocumentoController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CaixaEmailController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SettingsController;
 
+/*
+|--------------------------------------------------------------------------
+| Rotas PÚBLICAS (sem autenticação)
+|--------------------------------------------------------------------------
+*/
+Route::get('/',       [AuthController::class, 'showLogin'])->name('login');
+Route::get('/login',  [AuthController::class, 'showLogin']);
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout',[AuthController::class, 'logout'])->name('logout');
 
+/*
+|--------------------------------------------------------------------------
+| Rotas PROTEGIDAS (requerem login)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'force.first.login'])->group(function () {
 
-// Dashboard
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    // Dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-
-// Empresas
-Route::resource('empresas', EmpresaController::class);
-
-// Funcionários
-Route::resource('funcionarios', FuncionarioController::class);
-
-// Folha de Salário
-
-
-// ─── Adicionar ao seu routes/web.php ───────────────────────────────────────
-
-
-Route::prefix('folhas-salario')->name('folhas-salario.')->group(function () {
-
-    Route::get('/',          [FolhaSalarioController::class, 'index'])        ->name('index');
-    Route::get('/create',    [FolhaSalarioController::class, 'create'])       ->name('create');
-    Route::post('/',         [FolhaSalarioController::class, 'store'])        ->name('store');
+    // Definições do utilizador
+    Route::prefix('definicoes')->name('settings.')->group(function () {
+        Route::get('/',               [SettingsController::class, 'index'])         ->name('index');
+        Route::post('/perfil',        [SettingsController::class, 'updateProfile']) ->name('profile');
+        Route::post('/palavra-passe', [SettingsController::class, 'updatePassword'])->name('password');
+        Route::post('/configurar',    [SettingsController::class, 'completeSetup']) ->name('setup');
     
     
-    Route::post('/config',   [FolhaSalarioController::class, 'guardarConfig'])->name('guardar-config');
-    Route::get('/exportar',  [FolhaSalarioController::class, 'exportar'])     ->name('exportar');
+        });
+// routes/web.php
+Route::post('/settings/avatar', [SettingsController::class, 'updateAvatar'])->name('settings.avatar');
+Route::post('/settings/locale', [SettingsController::class, 'updateLocale'])->name('settings.locale');
+    // Empresas
+    Route::resource('empresas', EmpresaController::class);
 
-    
-    Route::get('/{id}',      [FolhaSalarioController::class, 'show'])         ->name('show');
+    // Funcionários
+    Route::resource('funcionarios', FuncionarioController::class);
 
-});
+    // Folhas de Salário
+    Route::prefix('folhas-salario')->name('folhas-salario.')->group(function () {
+        Route::get('/',         [FolhaSalarioController::class, 'index'])        ->name('index');
+        Route::get('/create',   [FolhaSalarioController::class, 'create'])       ->name('create');
+        Route::post('/',        [FolhaSalarioController::class, 'store'])         ->name('store');
+        Route::post('/config',  [FolhaSalarioController::class, 'guardarConfig'])->name('guardar-config');
+        Route::get('/exportar', [FolhaSalarioController::class, 'exportar'])     ->name('exportar');
+        Route::get('/{id}',     [FolhaSalarioController::class, 'show'])          ->name('show');
+    });
 
-// Recibos
+    // Recibos
+    Route::prefix('recibos')->name('recibos.')->group(function () {
+        Route::get('/',             [ReciboController::class, 'index'])      ->name('index');
+        Route::get('/criar',        [ReciboController::class, 'create'])     ->name('create');
+        Route::post('/',            [ReciboController::class, 'store'])       ->name('store');
+        Route::post('/dados-folha', [ReciboController::class, 'dadosFolha'])->name('dados-folha');
+        Route::get('/{id}',         [ReciboController::class, 'show'])        ->name('show');
+        Route::get('/{id}/pdf',     [ReciboController::class, 'exportarPdf'])->name('pdf');
+        Route::delete('/{id}',      [ReciboController::class, 'destroy'])    ->name('destroy');
+    });
 
- 
-Route::prefix('recibos')->name('recibos.')->group(function () {
-    Route::get('/',              [ReciboController::class, 'index'])       ->name('index');
-    Route::get('/criar',         [ReciboController::class, 'create'])      ->name('create');
-    Route::post('/',             [ReciboController::class, 'store'])        ->name('store');
-    Route::post('/dados-folha',  [ReciboController::class, 'dadosFolha'])  ->name('dados-folha');
-    Route::get('/{id}',          [ReciboController::class, 'show'])         ->name('show');
-    Route::get('/{id}/pdf',      [ReciboController::class, 'exportarPdf']) ->name('pdf');
-    Route::delete('/{id}',       [ReciboController::class, 'destroy'])     ->name('destroy');
-});
+    // Outros Documentos
+    Route::resource('outros-documentos', OutroDocumentoController::class);
 
-// Outros Documentos
-Route::resource('outros-documentos', OutroDocumentoController::class);
+    // Email
+    Route::post('/empresa/{id}/enviar-folha',      [EmailController::class, 'enviarFolhaSalario'])    ->name('empresa.enviar-folha');
+    Route::post('/funcionario/{id}/enviar-recibo', [EmailController::class, 'enviarReciboPagamento']) ->name('funcionario.enviar-recibo');
 
-// Email
-
-
-Route::post('/empresa/{id}/enviar-folha', [EmailController::class, 'enviarFolhaSalario'])->name('empresa.enviar-folha');
-Route::post('/funcionario/{id}/enviar-recibo', [EmailController::class, 'enviarReciboPagamento'])->name('funcionario.enviar-recibo');
-
-// Settings
-Route::get('/settings', fn() => view('settings.index'))->name('settings.index');
-
-
-
-
-
+    // Caixa de Email
     Route::prefix('caixa-email')->name('caixa-email.')->group(function () {
         Route::get('/',                [CaixaEmailController::class, 'index'])  ->name('index');
         Route::get('/{caixaEmail}',    [CaixaEmailController::class, 'show'])   ->name('show');
         Route::delete('/{caixaEmail}', [CaixaEmailController::class, 'destroy'])->name('destroy');
     });
 
-
-
-
-/* Route::post('/funcionario/{funcionario}/enviar-recibo', 
-    [FuncionarioController::class, 'enviarRecibo']
-)->name('funcionario.enviar-recibo'); */
+});

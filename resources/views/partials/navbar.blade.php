@@ -75,10 +75,13 @@
         </ul>
       </div>
       <div class="nav-user-wrapper">
-        <button href="##" class="nav-user-btn dropdown-btn" title="My profile" type="button">
-          <span class="sr-only">My profile</span>
+        <button class="nav-user-btn dropdown-btn" title="O meu perfil" type="button">
+          <span class="sr-only">O meu perfil</span>
           <span class="nav-user-img">
-            <picture><source srcset="./img/avatar/avatar-illustrated-02.webp" type="image/webp"><img src="./img/avatar/avatar-illustrated-02.png" alt="User name"></picture>
+            <picture>
+              <source srcset="./img/avatar/avatar-illustrated-02.webp" type="image/webp">
+              <img src="./img/avatar/avatar-illustrated-02.png" alt="{{ auth()->user()->name ?? 'Utilizador' }}">
+            </picture>
           </span>
         </button>
         <ul class="users-item-dropdown nav-user-dropdown dropdown">
@@ -86,16 +89,24 @@
               <i data-feather="user" aria-hidden="true"></i>
               <span>Profile</span>
             </a></li>
-          <li><a href="##">
+          <li>
+            <a href="{{ route('settings.index') }}">
               <i data-feather="settings" aria-hidden="true"></i>
-              <span>Account settings</span>
-            </a></li>
-          <li><a class="danger" href="##">
+              <span>Definições</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="danger"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
               <i data-feather="log-out" aria-hidden="true"></i>
-              <span>Log out</span>
-            </a></li>
+              <span>Terminar sessão</span>
+            </a>
+          </li>
         </ul>
       </div>
+            <form id="logout-form" method="POST" action="{{ route('logout') }}" style="display:none;">
+        @csrf
+      </form>
     </div>
   </div>
 </nav>
