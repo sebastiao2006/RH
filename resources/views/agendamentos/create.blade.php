@@ -663,6 +663,18 @@
                             <div class="af-invalid">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="af-field">
+    <label class="af-label" for="hora_envio">Hora de envio <span class="req">*</span></label>
+    <input type="time" id="hora_envio" name="hora_envio"
+           class="af-input @error('hora_envio') is-invalid @enderror"
+           value="{{ old('hora_envio', '08:00') }}" required
+           style="max-width: 160px;">
+    <div class="af-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Hora exacta em que o email será enviado.
+    </div>
+    @error('hora_envio')<div class="af-invalid">{{ $message }}</div>@enderror
+</div>
                 </div>
 
                 {{-- 2. Tipo --}}

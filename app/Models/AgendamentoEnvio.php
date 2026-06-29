@@ -12,6 +12,7 @@ class AgendamentoEnvio extends Model
         'empresa_id',
         'tipo',
         'dia_envio',
+        'hora_envio', // ← adiciona
         'email_destino',
         'formato',
         'ativo',
