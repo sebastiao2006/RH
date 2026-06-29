@@ -1,5 +1,5 @@
 @auth
-{{-- conteúdo da view --}}
+    {{-- conteúdo da view --}}
 @else
     {{ abort(403) }}
 @endauth
@@ -133,6 +133,31 @@
                             <a href="{{ route('recibos.create') }}"
                                 class="{{ request()->routeIs('recibos.create') ? 'active' : '' }}">
                                 Gerar Novo Recibo
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {{-- Agendamentos --}}
+                <li>
+                    <a class="show-cat-btn {{ request()->routeIs('agendamentos.*') ? 'active' : '' }}" href="#">
+                        <span class="icon calendar" aria-hidden="true"></span>
+                        Agendamentos
+                        <span class="category__btn transparent-btn" title="Abrir lista">
+                            <span class="sr-only">Abrir lista</span>
+                            <span class="icon arrow-down" aria-hidden="true"></span>
+                        </span>
+                    </a>
+                    <ul class="cat-sub-menu">
+                        <li>
+                            <a href="{{ route('agendamentos.index') }}"
+                                class="{{ request()->routeIs('agendamentos.index') ? 'active' : '' }}">
+                                Todos os Agendamentos
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('agendamentos.create') }}"
+                                class="{{ request()->routeIs('agendamentos.create') ? 'active' : '' }}">
+                                Novo Agendamento
                             </a>
                         </li>
                     </ul>

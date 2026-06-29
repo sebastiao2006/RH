@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CaixaEmailController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\AgendamentoEnvioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -83,6 +84,18 @@ Route::post('/settings/locale', [SettingsController::class, 'updateLocale'])->na
         Route::get('/',                [CaixaEmailController::class, 'index'])  ->name('index');
         Route::get('/{caixaEmail}',    [CaixaEmailController::class, 'show'])   ->name('show');
         Route::delete('/{caixaEmail}', [CaixaEmailController::class, 'destroy'])->name('destroy');
+    });
+
+
+    // ── Agendamentos de Envio ──────────────────────────────
+    Route::prefix('agendamentos')->name('agendamentos.')->middleware('auth')->group(function () {
+        Route::get('/',           [App\Http\Controllers\AgendamentoEnvioController::class, 'index'])   ->name('index');
+        Route::get('/criar',      [App\Http\Controllers\AgendamentoEnvioController::class, 'create'])  ->name('create');
+        Route::post('/',          [App\Http\Controllers\AgendamentoEnvioController::class, 'store'])   ->name('store');
+        Route::get('/{id}/editar',[App\Http\Controllers\AgendamentoEnvioController::class, 'edit'])    ->name('edit');
+        Route::put('/{id}',       [App\Http\Controllers\AgendamentoEnvioController::class, 'update'])  ->name('update');
+        Route::delete('/{id}',    [App\Http\Controllers\AgendamentoEnvioController::class, 'destroy']) ->name('destroy');
+        Route::post('/{id}/toggle',[App\Http\Controllers\AgendamentoEnvioController::class,'toggleAtivo'])->name('toggle');
     });
 
 });
