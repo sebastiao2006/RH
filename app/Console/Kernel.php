@@ -16,7 +16,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // ↓ ADICIONA ESTA LINHA ↓
-        $schedule->command('agendamentos:processar')->dailyAt('08:00');
+        $schedule->command('agendamentos:processar')->dailyAt('02:15');
     }
 
     /**

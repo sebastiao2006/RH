@@ -32,7 +32,7 @@ class AgendamentoEnvioController extends Controller
         $data = $request->validate([
             'empresa_id'    => 'required|exists:empresas,id',
             'tipo'          => 'required|in:folha,recibo',
-            'dia_envio'     => 'required|integer|min:1|max:28',
+            'dia_envio' => 'required|integer|min:1|max:31',
             'email_destino' => 'required|string|max:500',
             'formato'       => 'required_if:tipo,folha|in:pdf,excel,word',
             'ativo'         => 'nullable|boolean',
@@ -78,7 +78,7 @@ class AgendamentoEnvioController extends Controller
         $data = $request->validate([
             'empresa_id'    => 'required|exists:empresas,id',
             'tipo'          => 'required|in:folha,recibo',
-            'dia_envio'     => 'required|integer|min:1|max:28',
+            'dia_envio' => 'required|integer|min:1|max:31',
             'email_destino' => 'required|string|max:500',
             'formato'       => 'required_if:tipo,folha|in:pdf,excel,word',
             'ativo'         => 'nullable|boolean',
