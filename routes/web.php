@@ -12,6 +12,7 @@ use App\Http\Controllers\CaixaEmailController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\AgendamentoEnvioController;
+use App\Http\Controllers\FaturaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -97,5 +98,24 @@ Route::post('/settings/locale', [SettingsController::class, 'updateLocale'])->na
         Route::delete('/{id}',    [App\Http\Controllers\AgendamentoEnvioController::class, 'destroy']) ->name('destroy');
         Route::post('/{id}/toggle',[App\Http\Controllers\AgendamentoEnvioController::class,'toggleAtivo'])->name('toggle');
     });
+
+
+
+        Route::prefix('faturas')->name('faturas.')->group(function () {
+        Route::get('/', [FaturaController::class, 'index'])->name('index');
+        Route::get('/emitir', [FaturaController::class, 'create'])->name('create');
+        Route::post('/', [FaturaController::class, 'store'])->name('store');
+        Route::post('/pre-calcular', [FaturaController::class, 'preCalcular'])->name('pre-calcular');
+
+        Route::get('/{fatura}', [FaturaController::class, 'show'])->name('show');
+        Route::get('/{fatura}/editar', [FaturaController::class, 'edit'])->name('edit');
+        Route::put('/{fatura}', [FaturaController::class, 'update'])->name('update');
+        Route::delete('/{fatura}', [FaturaController::class, 'destroy'])->name('destroy');
+
+        Route::get('/{fatura}/pdf', [FaturaController::class, 'exportarPdf'])->name('pdf');
+        Route::get('/{fatura}/word', [FaturaController::class, 'exportarWord'])->name('word');
+        Route::get('/{fatura}/excel', [FaturaController::class, 'exportarExcel'])->name('excel');
+    });
+
 
 });

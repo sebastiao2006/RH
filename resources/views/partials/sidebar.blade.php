@@ -137,6 +137,33 @@
                         </li>
                     </ul>
                 </li>
+
+                {{-- Faturas --}}
+                <li>
+                    <a class="show-cat-btn {{ request()->routeIs('faturas.*') ? 'active' : '' }}" href="#">
+                        <span class="icon paper" aria-hidden="true"></span>
+                        Faturas
+                        <span class="category__btn transparent-btn" title="Abrir lista">
+                            <span class="sr-only">Abrir lista</span>
+                            <span class="icon arrow-down" aria-hidden="true"></span>
+                        </span>
+                    </a>
+                    <ul class="cat-sub-menu">
+                        <li>
+                            <a href="{{ route('faturas.index') }}"
+                                class="{{ request()->routeIs('faturas.index') ? 'active' : '' }}">
+                                Todas as Faturas
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('faturas.create') }}"
+                                class="{{ request()->routeIs('faturas.create') ? 'active' : '' }}">
+                                Emitir Fatura
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 {{-- Agendamentos --}}
                 <li>
                     <a class="show-cat-btn {{ request()->routeIs('agendamentos.*') ? 'active' : '' }}" href="#">
