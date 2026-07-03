@@ -1,163 +1,406 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="fatura-page">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@section('title', 'Faturas')
 
-.fatura-page {
-    --bg: #F5F6F3;
-    --surface: #FFFFFF;
-    --ink: #1F2A24;
-    --ink-soft: #5C6B62;
-    --line: #DCE2DC;
-    --accent: #2F6F52;
-    --accent-dark: #1F4D38;
-    --accent-bg: #EAF3EC;
-    --gold: #B8863B;
-    --gold-bg: #FBF3E1;
-    --danger: #B3392C;
-    --danger-bg: #FBEAE7;
-    --radius: 6px;
-    font-family: 'Inter', sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    padding: 2.5rem clamp(1rem, 4vw, 3rem);
-    max-width: 1180px;
-    margin: 0 auto;
-}
-.fatura-page h1, .fatura-page h2, .fatura-page h3, .fatura-page h4, .fatura-page h5, .fatura-page h6 {
-    font-family: 'Lora', serif;
-    color: var(--ink);
-    margin: 0;
-}
-.fatura-page .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 2rem;
-    padding-bottom: 1.1rem;
-    border-bottom: 2px solid var(--ink);
-}
-.fatura-page .page-header h3 { font-size: 1.65rem; letter-spacing: .01em; }
-.fatura-page .alert {
-    padding: .85rem 1.1rem; border-radius: var(--radius); margin-bottom: 1.5rem;
-    font-size: .92rem; border: 1px solid transparent;
-}
-.fatura-page .alert-success { background: var(--accent-bg); border-color: #BEDFCB; color: var(--accent-dark); }
-.fatura-page .btn {
-    display: inline-flex; align-items: center; gap: .4rem; font-family: 'Inter', sans-serif;
-    font-size: .87rem; font-weight: 600; padding: .6rem 1.1rem; border-radius: 4px;
-    border: 1px solid transparent; cursor: pointer; text-decoration: none;
-    transition: all .15s ease; line-height: 1.1;
-}
-.fatura-page .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-.fatura-page .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-.fatura-page .btn-outline { background: transparent; color: var(--ink); border-color: var(--line); }
-.fatura-page .btn-outline:hover { border-color: var(--ink); }
-.fatura-page .btn-accent-outline { color: var(--accent-dark); border-color: #BEDFCB; background: transparent; }
-.fatura-page .btn-accent-outline:hover { background: var(--accent-bg); }
-.fatura-page .btn-sm { padding: .35rem .65rem; font-size: .78rem; }
-.fatura-page .filter-bar { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-.fatura-page .filter-bar .field { min-width: 220px; display: flex; flex-direction: column; gap: .35rem; }
-.fatura-page label {
-    font-size: .74rem; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--ink-soft); font-weight: 600;
-}
-.fatura-page .input, .fatura-page select, .fatura-page input[type="month"] {
-    font-family: 'Inter', sans-serif; font-size: .92rem; padding: .55rem .7rem;
-    border: 1px solid var(--line); border-radius: 4px; background: var(--surface);
-    color: var(--ink); width: 100%;
-}
-.fatura-page .input:focus, .fatura-page select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-.fatura-page table { width: 100%; border-collapse: collapse; font-size: .89rem; }
-.fatura-page thead th {
-    text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--ink-soft); font-weight: 600; padding: .8rem .75rem; border-bottom: 2px solid var(--ink);
-}
-.fatura-page tbody td { padding: .75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.fatura-page tbody tr:hover { background: #FAFBF9; }
-.fatura-page .num { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
-.fatura-page .actions-col { text-align: right; white-space: nowrap; }
-.fatura-page .empty-row td { text-align: center; color: var(--ink-soft); padding: 2.5rem; font-style: italic; }
-.fatura-page .badge {
-    display: inline-block; font-family: 'Inter', sans-serif; font-size: .7rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: .05em; padding: .3rem .65rem; border-radius: 999px;
-}
-.fatura-page .badge-emitida { background: var(--accent-bg); color: var(--accent-dark); }
-.fatura-page .badge-rascunho { background: #EEEEEC; color: var(--ink-soft); }
-.fatura-page .badge-paga { background: var(--gold-bg); color: var(--gold); }
-.fatura-page .badge-anulada { background: var(--danger-bg); color: var(--danger); }
-.fatura-page .pagination-wrap { margin-top: 1.75rem; }
-@media (max-width: 640px) {
-    .fatura-page { padding: 1.5rem 1rem; }
-    .fatura-page .page-header { flex-direction: column; align-items: flex-start; }
-}
+@section('content')
+<style>
+    :root {
+        --primary: #0153b4;
+        --primary-light: #e8eef5;
+        --border: #dde3ea;
+        --bg: #f0f3f7;
+        --text: #1e293b;
+        --muted: #6b7a8d;
+    }
+
+    body { background: var(--bg); }
+
+    /* ── Page header ── */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0;
+    }
+    .page-sub {
+        font-size: .8rem;
+        color: var(--muted);
+        margin: .15rem 0 0;
+    }
+
+    /* ── Stats cards ── */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .875rem;
+        margin-bottom: 1.25rem;
+    }
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .875rem;
+    }
+    .stat-icon {
+        width: 42px; height: 42px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .stat-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .stat-value { font-size: 1.15rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+
+    /* ── Main card ── */
+    .main-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .main-card-header {
+        padding: .875rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .main-card-header-left {
+        display: flex; align-items: center; gap: .5rem;
+        font-weight: 600; font-size: .875rem; color: var(--text);
+    }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+        display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
+    }
+    .filter-select {
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: .38rem .65rem;
+        font-size: .8rem;
+        color: var(--text);
+        background: #f8fafc;
+        outline: none;
+        cursor: pointer;
+        transition: border-color .15s;
+    }
+    .filter-select:focus { border-color: var(--primary); }
+    .filter-input[type="month"] {
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: .38rem .65rem;
+        font-size: .8rem;
+        color: var(--text);
+        background: #f8fafc;
+        outline: none;
+        transition: border-color .15s;
+    }
+    .filter-input[type="month"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(1,83,180,.08); }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: .845rem; }
+    .data-table thead th {
+        background: var(--primary);
+        color: #fff;
+        font-size: .72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        padding: .75rem 1rem;
+        white-space: nowrap;
+        border: none;
+    }
+    .data-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background .12s;
+    }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: #f8fafc; }
+    .data-table td {
+        padding: .75rem 1rem;
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    .td-id { color: var(--muted); font-size: .78rem; font-weight: 600; }
+
+    .empresa-badge {
+        display: inline-flex; align-items: center; gap: .35rem;
+        font-size: .78rem; font-weight: 600;
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: .2rem .6rem;
+        border-radius: 5px;
+    }
+
+    .mes-pill {
+        display: inline-block;
+        padding: .18rem .6rem;
+        background: #f1f5f9;
+        border-radius: 5px;
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .value-net { font-weight: 700; color: #0f766e; font-size: .9rem; }
+    .date-text { font-size: .78rem; color: var(--muted); }
+
+    .badge {
+        display: inline-block; font-size: .7rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .05em; padding: .3rem .65rem; border-radius: 999px;
+    }
+    .badge-emitida  { background: var(--primary-light); color: var(--primary); }
+    .badge-rascunho { background: #f1f5f9; color: var(--muted); }
+    .badge-paga     { background: #f0fdf4; color: #16a34a; }
+    .badge-anulada  { background: #fef2f2; color: #dc3545; }
+
+    /* ── Action buttons ── */
+    .actions { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+    .btn-act {
+        width: 28px; height: 28px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: #fff;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 14px; cursor: pointer;
+        color: var(--muted);
+        text-decoration: none;
+        transition: all .15s;
+        position: relative;
+    }
+    .btn-act:hover      { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .btn-act.view:hover { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+    .btn-act.edit:hover { background: #f0fdf4; border-color: #16a34a; color: #16a34a; }
+
+    .tooltip {
+        position: absolute;
+        bottom: calc(100% + 6px); left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b; color: #fff;
+        font-size: 10px; padding: 3px 7px;
+        border-radius: 4px; white-space: nowrap;
+        pointer-events: none;
+        opacity: 0; transition: opacity .15s; z-index: 10;
+    }
+    .btn-act:hover .tooltip { opacity: 1; }
+
+    /* ── Empty state ── */
+    .empty-state {
+        text-align: center;
+        padding: 3.5rem 1rem;
+        color: var(--muted);
+    }
+    .empty-state i { font-size: 2.5rem; display: block; margin-bottom: .75rem; opacity: .4; }
+    .empty-state p { margin: 0 0 1rem; font-size: .875rem; }
+
+    /* ── New button ── */
+    .btn-new {
+        display: inline-flex; align-items: center; gap: .4rem;
+        background: var(--primary); color: #fff;
+        border: none; border-radius: 7px;
+        padding: .5rem 1rem;
+        font-size: .845rem; font-weight: 600;
+        text-decoration: none;
+        transition: opacity .15s;
+        white-space: nowrap;
+    }
+    .btn-new:hover { opacity: .88; color: #fff; }
+
+    /* ── Alert ── */
+    .alert-success-custom {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-left: 4px solid #22c55e;
+        border-radius: 8px;
+        padding: .65rem 1rem;
+        font-size: .845rem;
+        color: #166534;
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    /* ── Pagination override ── */
+    .pagination { gap: .25rem; }
+    .page-link  { border-radius: 6px !important; border: 1px solid var(--border); font-size: .8rem; color: var(--text); }
+    .page-item.active .page-link { background: var(--primary); border-color: var(--primary); }
+
+    @media (max-width: 1024px) {
+        .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+        .stats-row { grid-template-columns: 1fr 1fr; }
+        .filter-bar { flex-wrap: wrap; }
+    }
 </style>
 
-<div class="page-header">
-    <h3>Faturas</h3>
-    <a href="{{ route('faturas.create') }}" class="btn btn-primary">+ Emitir Fatura</a>
-</div>
+<div class="container-fluid py-4" style="max-width:1400px">
 
-@if (session('sucesso'))
-    <div class="alert alert-success">{{ session('sucesso') }}</div>
-@endif
-
-<form method="GET" class="filter-bar">
-    <div class="field">
-        <label>Empresa</label>
-        <select name="empresa_id" class="input" onchange="this.form.submit()">
-            <option value="">-- todas as empresas --</option>
-            @foreach ($empresas as $empresa)
-                <option value="{{ $empresa->id }}" {{ request('empresa_id') == $empresa->id ? 'selected' : '' }}>
-                    {{ $empresa->nome }}
-                </option>
-            @endforeach
-        </select>
+    {{-- Header --}}
+    <div class="page-header">
+        <div>
+            <h1 class="page-title"><i class="bi bi-file-earmark-text me-2" style="color:var(--primary)"></i>Faturas</h1>
+            <p class="page-sub">Listagem de todas as faturas emitidas</p>
+        </div>
+        <a href="{{ route('faturas.create') }}" class="btn-new">
+            <i class="bi bi-plus-lg"></i> Emitir Fatura
+        </a>
     </div>
-    <div class="field">
-        <label>Mês de Referência</label>
-        <input type="month" name="mes_referencia" class="input" value="{{ request('mes_referencia') }}" onchange="this.form.submit()">
+
+    {{-- Alert --}}
+    @if (session('sucesso'))
+    <div class="alert-success-custom">
+        <span><i class="bi bi-check-circle me-2"></i>{{ session('sucesso') }}</span>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:#166534;font-size:1rem;line-height:1">×</button>
     </div>
-</form>
+    @endif
 
-<table>
-    <thead>
-        <tr>
-            <th>Nº</th>
-            <th>Empresa</th>
-            <th>Mês Ref.</th>
-            <th>Data Emissão</th>
-            <th>Total (Kz)</th>
-            <th>Estado</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse ($faturas as $fatura)
-            <tr>
-                <td>{{ $fatura->numero }}</td>
-                <td>{{ $fatura->empresa->nome }}</td>
-                <td>{{ $fatura->mes_referencia }}</td>
-                <td>{{ $fatura->data_emissao->format('Y-m-d') }}</td>
-                <td class="num">{{ number_format($fatura->total_kz, 2, ',', '.') }}</td>
-                <td><span class="badge badge-{{ $fatura->estado }}">{{ ucfirst($fatura->estado) }}</span></td>
-                <td class="actions-col">
-                    <a href="{{ route('faturas.show', $fatura) }}" class="btn btn-outline btn-sm">Ver</a>
-                    <a href="{{ route('faturas.edit', $fatura) }}" class="btn btn-accent-outline btn-sm">Editar</a>
-                </td>
-            </tr>
-        @empty
-            <tr class="empty-row"><td colspan="7">Nenhuma fatura emitida ainda.</td></tr>
-        @endforelse
-    </tbody>
-</table>
+    {{-- Stats --}}
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#e8eef5">
+                <i class="bi bi-file-earmark-text" style="color:var(--primary)"></i>
+            </div>
+            <div>
+                <div class="stat-label">Total Faturas</div>
+                <div class="stat-value">{{ $faturas->total() }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdf4">
+                <i class="bi bi-check-circle" style="color:#16a34a"></i>
+            </div>
+            <div>
+                <div class="stat-label">Emitidas</div>
+                <div class="stat-value" style="color:#16a34a">
+                    {{ $faturas->where('estado', 'emitida')->count() }}
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef9ec">
+                <i class="bi bi-cash-coin" style="color:#B8863B"></i>
+            </div>
+            <div>
+                <div class="stat-label">Pagas</div>
+                <div class="stat-value" style="color:#B8863B">
+                    {{ $faturas->where('estado', 'paga')->count() }}
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdfa">
+                <i class="bi bi-wallet2" style="color:#0f766e"></i>
+            </div>
+            <div>
+                <div class="stat-label">Total (Kz)</div>
+                <div class="stat-value" style="color:#0f766e">
+                    {{ number_format($faturas->sum('total_kz'), 0, ',', '.') }}
+                </div>
+            </div>
+        </div>
+    </div>
 
-<div class="pagination-wrap">
-    {{ $faturas->links() }}
-</div>
+    {{-- Table card --}}
+    <div class="main-card">
+        <div class="main-card-header">
+            <div class="main-card-header-left">
+                <i class="bi bi-list-ul" style="color:var(--primary)"></i>
+                Todas as Faturas
+            </div>
+            <form method="GET" class="filter-bar">
+                <select name="empresa_id" class="filter-select" onchange="this.form.submit()">
+                    <option value="">Todas as empresas</option>
+                    @foreach ($empresas as $empresa)
+                        <option value="{{ $empresa->id }}" {{ request('empresa_id') == $empresa->id ? 'selected' : '' }}>
+                            {{ $empresa->nome }}
+                        </option>
+                    @endforeach
+                </select>
+                <input type="month" name="mes_referencia" class="filter-input" value="{{ request('mes_referencia') }}" onchange="this.form.submit()">
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:70px">Nº</th>
+                        <th>Empresa</th>
+                        <th>Mês Ref.</th>
+                        <th>Data Emissão</th>
+                        <th class="text-end">Total (Kz)</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end" style="width:90px">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($faturas as $fatura)
+                        <tr>
+                            <td class="td-id">{{ $fatura->numero }}</td>
+                            <td>
+                                <span class="empresa-badge">
+                                    <i class="bi bi-building" style="font-size:.7rem"></i>
+                                    {{ $fatura->empresa->nome }}
+                                </span>
+                            </td>
+                            <td><span class="mes-pill">{{ $fatura->mes_referencia }}</span></td>
+                            <td class="date-text">{{ $fatura->data_emissao->format('Y-m-d') }}</td>
+                            <td class="text-end">
+                                <span class="value-net">{{ number_format($fatura->total_kz, 2, ',', '.') }}</span>
+                                <span style="font-size:.72rem;color:var(--muted)"> Kz</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-{{ $fatura->estado }}">{{ ucfirst($fatura->estado) }}</span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a href="{{ route('faturas.show', $fatura) }}" class="btn-act view" title="">
+                                        <i class="bi bi-eye"></i>
+                                        <span class="tooltip">Ver fatura</span>
+                                    </a>
+                                    <a href="{{ route('faturas.edit', $fatura) }}" class="btn-act edit" title="">
+                                        <i class="bi bi-pencil"></i>
+                                        <span class="tooltip">Editar</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <p>Nenhuma fatura emitida ainda.</p>
+                                    <a href="{{ route('faturas.create') }}" class="btn-new" style="display:inline-flex">
+                                        <i class="bi bi-plus-lg"></i> Emitir primeira fatura
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($faturas->hasPages())
+        <div style="padding:.875rem 1.25rem; border-top:1px solid var(--border)">
+            {{ $faturas->links() }}
+        </div>
+        @endif
+    </div>
+
 </div>
 @endsection

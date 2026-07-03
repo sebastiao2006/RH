@@ -8,13 +8,13 @@ namespace App\Services;
  *   - Cada item tem: preço unitário, quantidade, desconto, taxa de IVA.
  *   - subtotal = soma de (preço*qtd - desconto) de todos os itens
  *   - valor_iva = subtotal * taxa_iva / 100  (na fatura modelo era 0)
- *   - total_sem_retencao = subtotal + valor_iva - imposto_cativo  (valor "líquido")
- *   - valor_retencao_fonte = total_sem_retencao * taxa_retencao / (100 - taxa_retencao)
- *        -> é um "grossing-up": garante que, depois de retido o imposto,
- *           o valor líquido que sobra é exactamente total_sem_retencao.
- *        No exemplo: 100.000 / (1-0.065) - 100.000 = 6.951,87  ✔
- *   - total_iliquido = total_sem_retencao + valor_retencao_fonte  (valor BRUTO faturado)
- *   - total_kz = total_iliquido  (valor final da fatura)
+ *   - total_iliquido = subtotal + valor_iva - imposto_cativo
+ *        -> é o valor BRUTO da fatura (o que o cliente deve pela fatura).
+ *   - valor_retencao_fonte = total_iliquido * taxa_retencao / 100
+ *        -> retenção simples sobre o valor ilíquido (não é grossing-up).
+ *        No exemplo: 106.951,87 * 6,5% = 6.951,87  ✔
+ *   - total_sem_retencao = total_iliquido - valor_retencao_fonte  (valor líquido a receber)
+ *   - total_kz = total_iliquido  (valor final da fatura, não é afetado pela retenção)
  */
 class FaturaCalculoService
 {
@@ -64,20 +64,25 @@ class FaturaCalculoService
         float $taxaRetencao,
         float $valorImpostoCativo = 0.0
     ): array {
-        $totalSemRetencao = round($subtotal + $valorIva - $valorImpostoCativo, 2);
+        // Valor bruto da fatura (o que o cliente deve pagar pela fatura)
+        $totalIliquido = round($subtotal + $valorIva - $valorImpostoCativo, 2);
 
+        // Retenção na fonte: percentagem simples sobre o total ilíquido
         $valorRetencaoFonte = 0.0;
-        if ($taxaRetencao > 0 && $taxaRetencao < 100) {
-            $valorRetencaoFonte = round($totalSemRetencao * $taxaRetencao / (100 - $taxaRetencao), 2);
+        if ($taxaRetencao > 0) {
+            $valorRetencaoFonte = round($totalIliquido * $taxaRetencao / 100, 2);
         }
 
-        $totalIliquido = round($totalSemRetencao + $valorRetencaoFonte, 2);
+        // Valor líquido que sobra depois de retido o imposto
+        $totalSemRetencao = round($totalIliquido - $valorRetencaoFonte, 2);
+
+        // O total final da fatura é o valor ilíquido (a retenção não reduz o total faturado)
         $totalKz = $totalIliquido;
 
         return [
-            'total_sem_retencao' => $totalSemRetencao,
-            'valor_retencao_fonte' => $valorRetencaoFonte,
             'total_iliquido' => $totalIliquido,
+            'valor_retencao_fonte' => $valorRetencaoFonte,
+            'total_sem_retencao' => $totalSemRetencao,
             'total_kz' => $totalKz,
         ];
     }
